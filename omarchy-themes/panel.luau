@@ -65,12 +65,15 @@ local function rescan()
     scanning = false
     list = l
     afterScan()
+    render()
     if openWallsAfterScan then
       openWallsAfterScan = false
-      local t = findById(activeId or "")
-      if t then openWallpapers(t) end
+      -- In its own callback: the scan above already used much of this one.
+      noctalia.runAsync({ "true" }, function()
+        local t = findById(activeId or "")
+        if t then openWallpapers(t) end
+      end)
     end
-    render()
   end)
 end
 
@@ -203,13 +206,18 @@ end
 
 -- "01-united-in-severance" -> "United In Severance"; "aetheria-1-4k@" ->
 -- "Aetheria 1": drops leading order numbers and resolution tags.
+local labelCache = {}
+
 function wallLabel(name)
+  local cached = labelCache[name]
+  if cached then return cached end
   local n = name:gsub("^%d+[%-_]", "")
   n = n:gsub("@%d*x?$", "")
   n = n:gsub("[%-_ ]+%d*[kK]$", "")
   n = n:gsub("[%-_ ]+%d%d%d%d?[pP]$", "")
   if n == "" then n = name end
-  return themes.titleize(n)
+  labelCache[name] = themes.titleize(n)
+  return labelCache[name]
 end
 
 function openWallpapers(theme)
@@ -858,6 +866,7 @@ end
 -- Contexts: "themes" (or none), "wallpapers", "community".
 function onOpen(context)
   wallTheme = nil
+  if not busy then setStatus(nil) end -- don't greet with an old message
   openWallsAfterScan = context == "wallpapers"
   tab = if context == "community" then "community" else "installed"
   if tab == "community" then loadMarket() end

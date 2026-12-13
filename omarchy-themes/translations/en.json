@@ -1,21 +1,35 @@
 {
-  "settings.wallpaper_mode.label": "Wallpaper",
-  "settings.wallpaper_mode.description": "Which of a theme's backgrounds to show when you apply it.",
-  "settings.wallpaper_mode.remember": "The one you last used with that theme",
-  "settings.wallpaper_mode.first": "The theme's first background",
-  "settings.wallpaper_mode.random": "A random one",
-  "settings.wallpaper_mode.keep": "Don't change my wallpaper",
-  "settings.animations.label": "Animated backgrounds",
-  "settings.animations.description": "Play a theme's intro when you switch to it, and its loop in place of the still. Needs mpvpaper.",
-  "settings.animations.all": "Intros and loops",
-  "settings.animations.intros": "Intros only",
-  "settings.animations.off": "Off (stills only)",
-  "settings.loops_on_battery.label": "Play loops on battery",
-  "settings.loops_on_battery.description": "Omarchy stops loops on battery because decoding them costs several watts. Intros still play.",
-  "settings.follow_mode.label": "Switch light/dark mode with the theme",
-  "settings.follow_mode.description": "Set Noctalia's theme mode to the theme's own (light or dark), so GTK and Qt apps follow.",
-  "settings.auto_download.label": "Download Omarchy's themes automatically",
-  "settings.auto_download.description": "Fetch the built-in themes the first time the browser opens (about 12 MB; wallpapers are fetched per theme).",
-  "settings.extra_theme_dirs.label": "Extra theme folders",
-  "settings.extra_theme_dirs.description": "Folders of Omarchy themes (one theme per subfolder) to list as local themes."
+  "settings": {
+    "wallpaper_mode": {
+      "label": "Wallpaper",
+      "description": "Which of a theme's backgrounds to show when you apply it.",
+      "remember": "The one you last used with that theme",
+      "first": "The theme's first background",
+      "random": "A random one",
+      "keep": "Don't change my wallpaper"
+    },
+    "animations": {
+      "label": "Animated backgrounds",
+      "description": "Play a theme's intro when you switch to it, and its loop in place of the still. Needs mpvpaper.",
+      "all": "Intros and loops",
+      "intros": "Intros only",
+      "off": "Off (stills only)"
+    },
+    "loops_on_battery": {
+      "label": "Play loops on battery",
+      "description": "Omarchy stops loops on battery because decoding them costs several watts. Intros still play."
+    },
+    "follow_mode": {
+      "label": "Switch light/dark mode with the theme",
+      "description": "Set Noctalia's theme mode to the theme's own (light or dark), so GTK and Qt apps follow."
+    },
+    "auto_download": {
+      "label": "Download Omarchy's themes automatically",
+      "description": "Fetch the built-in themes the first time the browser opens (about 12 MB; wallpapers are fetched per theme)."
+    },
+    "extra_theme_dirs": {
+      "label": "Extra theme folders",
+      "description": "Folders of Omarchy themes (one theme per subfolder) to list as local themes."
+    }
+  }
 }

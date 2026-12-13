@@ -11,9 +11,9 @@ plugin_api = 43
 author = "iwasironman"
 license = "MIT"
 dependencies = ["git", "mpvpaper"]
-tags = ["theming", "wallpaper", "panel", "launcher"]
+tags = ["bar", "panel", "launcher", "service", "shortcut", "theming", "wallpaper", "video"]
 icon = "palette"
-description = "Use Omarchy's themes, and community Omarchy themes, in Noctalia: palette, wallpapers, intros and loops."
+description = "Omarchy's built-in and 400+ community themes in Noctalia: palettes, wallpapers, intros and live loops."
 
 [[setting]]
 key = "wallpaper_mode"

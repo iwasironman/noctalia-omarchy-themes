@@ -8,5 +8,5 @@ icon         = "palette"
 description  = "Omarchy's built-in themes and 400+ community themes in Noctalia: palettes, wallpapers, intros and live loops."
 deprecated   = false
 plugin_api   = 43
-tags         = ["theming", "wallpaper", "panel", "launcher"]
+tags         = ["bar", "panel", "launcher", "service", "shortcut", "theming", "wallpaper", "video"]
 dependencies = ["git", "mpvpaper"]
