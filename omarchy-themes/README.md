@@ -33,8 +33,8 @@ wallpapers, and plays its intro and live loop the way Omarchy does.
 
 ## Usage
 
-Open the theme browser from the `button` bar widget, the `toggle` control-center
-shortcut, or:
+Open the theme browser from the `button` bar widget (right-click it for the
+active theme's wallpapers), the `toggle` control-center shortcut, or:
 
 ```sh
 noctalia msg panel-toggle iwasironman/omarchy-themes:browser
