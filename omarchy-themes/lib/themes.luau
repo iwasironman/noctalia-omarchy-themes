@@ -890,9 +890,11 @@ end
 
 -- Tells the video service what to play, and remembers the loop so it comes
 -- back after a restart.
-local function playVideo(entry, withIntro, state)
+-- `still`, when given, is the wallpaper to show under an intro; the video
+-- service sets it once the intro is on screen.
+local function playVideo(entry, withIntro, state, still)
   local anim = T.animations()
-  local video = { intro = nil, loop = nil }
+  local video = { intro = nil, loop = nil, still = still }
   if entry and anim ~= "off" then
     if withIntro then video.intro = entry.intro end
     if anim == "all" then
@@ -914,8 +916,15 @@ local function showBackground(theme, entry, withIntro, state, cb)
     return
   end
   stillFor(entry, theme, function(still)
-    if still then noctalia.setWallpaper(still) end
-    playVideo(entry, withIntro, state)
+    local intro = withIntro and entry.intro ~= nil and T.animations() ~= "off"
+    if intro then
+      -- Hand the still to the video service, which shows it only once the
+      -- intro is up (setting it now would flash it before the intro).
+      playVideo(entry, withIntro, state, still)
+    else
+      if still then noctalia.setWallpaper(still) end
+      playVideo(entry, withIntro, state)
+    end
     cb()
   end)
 end

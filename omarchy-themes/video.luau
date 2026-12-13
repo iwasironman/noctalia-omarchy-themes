@@ -175,16 +175,31 @@ local function intoNext(e)
   end
 end
 
+-- The new still waits until the intro covers the screen, so a theme
+-- change never flashes its final wallpaper before the intro plays.
+local function setStill(output, still, gen)
+  if still and gen == generation then noctalia.setWallpaper(output, still) end
+end
+
 local function playIntro(output)
+  local still, gen = current.still, generation
+  local stillSet = false
+  local function placeStill()
+    if stillSet then return end
+    stillSet = true
+    setStill(output, still, gen)
+  end
   local e = spawn(output, "intro", current.intro, "bottom", {
     started = function(intro)
-      -- The intro now covers the desktop background: bring Noctalia's
-      -- wallpaper (the new still) back under it and drop whatever played.
+      -- The intro now covers the desktop background: put the new still in
+      -- Noctalia's wallpaper under it and drop whatever played before.
+      placeStill()
       noctalia.setWallpaperEnabled(output, not KDE)
       retireOthers(intro, 0.3)
     end,
     eof = intoNext,
     ended = function(intro)
+      placeStill()
       if current.loop and loopAllowed() then
         startLoop(intro.output)
       else
@@ -193,12 +208,19 @@ local function playIntro(output)
     end,
   })
   e.deadline = os.time() + INTRO_TIMEOUT
+  -- If the player is slow to show a frame, don't hold the wallpaper back.
+  noctalia.runStream("sleep 3; echo late", function(line)
+    if line == "late" then placeStill() end
+  end)
 end
 
 local function play(video)
   generation += 1
-  current = { intro = video and video.intro, loop = video and video.loop }
+  current = { intro = video and video.intro, loop = video and video.loop, still = video and video.still }
   for _, output in ipairs(outputs()) do
+    if current.still and not (current.intro and available()) then
+      setStill(output, current.still, generation)
+    end
     if not available() then
       toStill(output)
     elseif current.intro then
