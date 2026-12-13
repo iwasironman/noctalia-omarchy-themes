@@ -106,7 +106,10 @@ end
 local function spawn(output, kind, file, layer, handlers)
   local e = { output = output, kind = kind, layer = layer, gen = generation }
   local opts = table.concat({
-    "no-audio", "panscan=1.0", "hwdec=auto-safe", "really-quiet", "keep-open=yes",
+    -- load-scripts=no: skip scripts mpv would auto-load (mpv-mpris would
+    -- list the wallpaper as a media player and let media keys pause it);
+    -- our own hand-off script is named explicitly and still loads.
+    "no-audio", "panscan=1.0", "hwdec=auto-safe", "really-quiet", "keep-open=yes", "load-scripts=no",
     if kind == "loop" then "loop-file=inf" else "loop-file=no",
     "script=" .. HANDOFF,
   }, " ")

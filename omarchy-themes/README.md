@@ -123,6 +123,12 @@ wallpaper, so hand-overs never show a gap. Two exceptions:
 - On KDE Plasma, Noctalia's wallpaper itself is on the `bottom` layer, so it is
   switched off while a video plays; expect a brief blink when an intro ends.
 
+A see-through bar can show the still instead of the moving video: compositors
+often blur bars against a cached copy of the wallpaper layer, which holds the
+still. To blur the live video instead, set `blur_optimized = false` for the
+`noctalia-bar-*` layers on Umbriel, or `xray false` on niri (some GPU cost
+while a video plays).
+
 Developed and tested on Umbriel; reports from other compositors are welcome.
 
 ## Disk use and uninstalling
