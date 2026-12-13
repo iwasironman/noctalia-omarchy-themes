@@ -343,6 +343,8 @@ local function removeTree(path, cb)
   end)
 end
 
+T.removeTree = removeTree
+
 -- Blobless, shallow, sparse clone into `final`, checking out only `patterns`.
 local function sparseClone(url, final, patterns, cb)
   local tmp = final .. ".partial"
@@ -731,6 +733,8 @@ local function thumbnail(src, dst, cb)
   noctalia.runAsync(argv, function(r) cb(r.exitCode == 0) end)
 end
 
+T.thumbnail = thumbnail
+
 function T.makeThumb(theme, cb)
   if not theme.preview then
     cb(false)
@@ -817,6 +821,25 @@ function T.saveState(state)
   noctalia.writeFile(statePath(), noctalia.json.encode(state, true))
 end
 
+-- Starred themes, by id, for the panel's filter and the auto-switcher.
+function T.starred(state)
+  state = state or T.loadState()
+  local set = {}
+  for _, id in ipairs(state.starred or {}) do set[id] = true end
+  return set
+end
+
+function T.setStarred(id, on)
+  local state = T.loadState()
+  local out = {}
+  for _, s in ipairs(state.starred or {}) do
+    if s ~= id then table.insert(out, s) end
+  end
+  if on then table.insert(out, id) end
+  state.starred = out
+  T.saveState(state)
+end
+
 -- "off", "intros" or "all" (intros and loops).
 function T.animations()
   local a = noctalia.getConfig("animations") or "all"
@@ -869,6 +892,10 @@ local function chooseBackground(theme, state, step, name)
   end
   if idx then
     -- chosen outright
+  elseif step == "random" then
+    -- Any but the current one, when there is a choice.
+    idx = math.random(1, #bgs)
+    if #bgs > 1 and idx == lastIdx then idx = idx % #bgs + 1 end
   elseif step then
     idx = ((lastIdx or 1) - 1 + step) % #bgs + 1
   elseif mode == "random" then
