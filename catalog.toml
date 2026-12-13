@@ -7,6 +7,6 @@ license      = "MIT"
 icon         = "palette"
 description  = "Omarchy's built-in themes and 400+ community themes in Noctalia: palettes, wallpapers, intros and live loops."
 deprecated   = false
-plugin_api   = 43
+plugin_api   = 44
 tags         = ["bar", "panel", "launcher", "service", "shortcut", "theming", "wallpaper", "video"]
 dependencies = ["git", "mpvpaper"]
