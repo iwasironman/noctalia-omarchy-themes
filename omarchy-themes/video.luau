@@ -318,7 +318,7 @@ function update()
   end
 end
 
-function onOutputsChanged()
+local function outputsChanged()
   local present = {}
   for _, name in ipairs(outputs()) do present[name] = true end
   for _, e in ipairs(table.clone(entries)) do
@@ -327,6 +327,24 @@ function onOutputsChanged()
   -- Restart loops so each player matches its output's new geometry.
   for _, name in ipairs(outputs()) do
     if #on(name, "loop") > 0 then startLoop(name) end
+  end
+end
+
+-- Output changes arrive in bursts: a theme change can make the compositor
+-- reload and report every output at once, four calls on a four-output setup.
+-- Restarting the loops on each call started overlapping generations of
+-- players on every output, and some escaped retirement and kept playing
+-- with nothing tracking them. Handle a burst once, after it settles.
+local outputsPending = false
+function onOutputsChanged()
+  if outputsPending then return end
+  outputsPending = true
+  if not noctalia.runAsync({ "sleep", "0.5" }, function()
+    outputsPending = false
+    outputsChanged()
+  end) then
+    outputsPending = false
+    outputsChanged()
   end
 end
 
