@@ -25,9 +25,10 @@ wallpapers, and plays its intro and live loop the way Omarchy does.
 - `git`: downloads Omarchy's themes, their media, and community themes.
 - `mpvpaper`: plays intros and loops. Stills work without it. Don't run
   Noctalia's Video Wallpaper plugin at the same time, since both drive mpvpaper.
-- Optional, for card thumbnails: `vipsthumbnail`, `magick` or `ffmpeg`.
-  `ffmpeg` also makes stills for video-only backgrounds and shows video
-  wallpapers in the Community tab's previews.
+- Optional, for card thumbnails: `vipsthumbnail`, `magick` or `ffmpeg`. Without
+  one, cards show the full-size images, which is slower. `ffmpeg` also makes
+  stills for video-only backgrounds and shows video wallpapers in the
+  Community tab's previews.
 - A compositor with `wlr-layer-shell` for intros and loops (every compositor
   Noctalia supports has it).
 
@@ -166,7 +167,9 @@ so legacy `color0`..`color15` themes, short names and derived shades come out as
 they do on Omarchy. Themes older than `colors.toml` are read from their
 `alacritty.toml`. Palettes are written to
 `~/.config/noctalia/palettes/Omarchy <Name>.json` and grouped under "Omarchy" in
-the palette picker.
+the palette picker. The plugin only replaces or deletes palettes it wrote
+itself: if you already have a palette by that name, the theme's palette is
+saved as `Omarchy <Name> (2)` instead.
 
 | Noctalia | Omarchy |
 | --- | --- |
@@ -200,7 +203,8 @@ least 3:1).
   wallpapers in their repos (50 to several hundred MB with video). Remove
   community themes you don't use with their trash button. Wallpaper previews
   are shrunk to card size, and only the last theme previewed is kept.
-- **Processes**: `git`, `mpvpaper` (one per output while a video plays), the
+- **Processes**: `git`, `find` (removes links from downloads, only inside the
+  plugin's data folder), `mpvpaper` (one per output while a video plays), the
   thumbnail tool, `ffmpeg` for preview frames, `rm` (only inside the plugin's
   data folder), `pkill` (on start, only players running this plugin's own mpv
   script), `xdg-open` for the website, and `noctalia msg` to set the color
@@ -208,6 +212,10 @@ least 3:1).
 - **Theme code is never run.** Only colors, images and videos are read from a
   theme. The Lua, terminal, VS Code and script files some themes ship are
   ignored.
+- **No links in downloads.** `git` checks symlinks out as plain text files
+  (`core.symlinks=false`), and every download is swept for anything that isn't
+  a regular file or folder before it is used, so a theme can't point the
+  plugin at files outside its own folder.
 - **Uninstalling** the plugin deletes its data folder and the palettes it
   wrote, and switches Noctalia back to its default scheme if an Omarchy palette
   was active. Pick another wallpaper afterwards if yours was a theme background.

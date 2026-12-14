@@ -584,7 +584,7 @@ local function uninstallCleanup()
     noctalia.runAsync({ "noctalia", "msg", "color-scheme-set", "builtin", "Noctalia" })
   end
   for _, name in ipairs(ours) do
-    if type(name) == "string" and not name:find("/", 1, true) then
+    if type(name) == "string" and name ~= "" and not name:find("/", 1, true) and name:sub(1, 1) ~= "." then
       noctalia.removeFile(themes.palettesDir() .. "/" .. name .. ".json")
     end
   end
@@ -599,6 +599,10 @@ function onExit(_signal, reason)
   for _, name in ipairs(outputs()) do noctalia.setWallpaperEnabled(name, true) end
   if reason == "uninstall" then uninstallCleanup() end
 end
+
+-- Checkouts made by plugin versions before 0.2.1 may hold symlinks: turn
+-- links off in them and sweep them, once (see lib/themes.luau).
+noctalia.runAsync({ "true" }, function() themes.hardenCheckouts() end)
 
 -- Timers count from the last rotation; start them now if there is none.
 do

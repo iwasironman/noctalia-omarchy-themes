@@ -151,7 +151,9 @@ end
 local function downloadBuiltin()
   if busy then return end
   busy = true
-  setStatus("Downloading Omarchy's themes (about 12 MB)…")
+  setStatus(if themes.builtinThemesPresent()
+    then "Finishing the download of Omarchy's wallpapers, intros and loops…"
+    else "Downloading Omarchy's themes (about 12 MB)…")
   render()
   themes.downloadBuiltin(function(ok, err)
     busy = false
@@ -491,6 +493,9 @@ local function wallTile(theme, entry, current)
   local image
   if thumb then
     image = ui.image({ path = thumb, width = CARD_W, height = CARD_H, fit = "cover", radius = 10 })
+  elseif thumb == false and not isVideo then
+    -- No thumbnail could be made (no tool installed): show the still itself.
+    image = ui.image({ path = entry.path, width = CARD_W, height = CARD_H, fit = "cover", radius = 10 })
   else
     image = ui.column({
       width = CARD_W, height = CARD_H, radius = 10, fill = theme.swatches[1], align = "center", justify = "center",
@@ -1030,7 +1035,7 @@ function render()
     ui.button({ glyph = "settings", variant = "ghost", tooltip = "Settings", onClick = function() noctalia.openSettings() end }),
     ui.button({
       glyph = "refresh", variant = "ghost", tooltip = "Update all themes from git",
-      enabled = not busy and (themes.builtinInstalled() or #list > 0), onClick = updateAll,
+      enabled = not busy and (themes.builtinThemesPresent() or #list > 0), onClick = updateAll,
     }),
     ui.button({ glyph = "x", variant = "ghost", tooltip = "Close", onClick = function() panel.close() end }),
   })
@@ -1055,6 +1060,16 @@ function render()
   local children = { header, toolbar }
   if status then
     table.insert(children, ui.label({ text = status.text, color = if status.error then "error" else "on_surface_variant", maxLines = 2 }))
+  end
+  -- The themes came down but a media repo didn't: offer to finish.
+  if not busy and themes.builtinThemesPresent() and not themes.builtinInstalled() then
+    table.insert(children, ui.row({ gap = 8, align = "center" }, {
+      ui.label({
+        text = "The download of Omarchy's wallpapers, intros and loops didn't finish.",
+        color = "on_surface_variant", flexGrow = 1, maxLines = 2,
+      }),
+      ui.button({ text = "Finish download", glyph = "download", controlSize = "sm", onClick = downloadBuiltin }),
+    }))
   end
   table.insert(children, body)
   panel.render(ui.column({ gap = 10, flexGrow = 1 }, children))
