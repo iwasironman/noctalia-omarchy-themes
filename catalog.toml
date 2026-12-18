@@ -1,12 +1,12 @@
 [[plugin]]
 id           = "iwasironman/omarchy-themes"
 name         = "Omarchy Themes"
-version      = "0.2.2"
+version      = "0.2.3"
 author       = "iwasironman"
 license      = "MIT"
 icon         = "palette"
 description  = "Omarchy's built-in themes and 400+ community themes in Noctalia: palettes, wallpapers, intros and live loops."
 deprecated   = false
-plugin_api   = 44
+plugin_api   = 48
 tags         = ["bar", "panel", "launcher", "service", "shortcut", "theming", "wallpaper", "video"]
 dependencies = ["git", "mpvpaper"]

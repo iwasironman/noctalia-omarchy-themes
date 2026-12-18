@@ -99,11 +99,9 @@ local function stop(e, delay)
   if e.dead then return end
   e.dead = true
   remove(e)
-  if delay then
-    noctalia.runAsync({ "sleep", tostring(delay) }, function() kill(e.pid) end)
-  else
-    kill(e.pid)
-  end
+  -- A refused timer would leave the player running untracked: kill now.
+  if delay and noctalia.runAsync({ "sleep", tostring(delay) }, function() kill(e.pid) end) then return end
+  kill(e.pid)
 end
 
 local function on(output, kind)
@@ -248,6 +246,7 @@ local function playIntro(output)
   -- runAsync, not runStream: a stream per output here also counted against
   -- the four-stream cap. If runAsync's time limit ever cuts the sleep short,
   -- the callback still fires, just sooner.
+  -- If the timer is refused, STARTED (or the intro deadline) still places it.
   noctalia.runAsync({ "sleep", "3" }, function() placeStill() end)
 end
 
@@ -596,7 +595,8 @@ end
 
 ---------------------------------------------------------------------------
 
--- Until the start-up sweep below has run, hold any request to play.
+-- Until the start-up sweep below has run (stale players stopped, and older
+-- downloads checked for links), hold any request to play.
 local sweeping = true
 local heldVideo = nil
 
@@ -648,10 +648,6 @@ function onExit(_signal, reason)
   if reason == "uninstall" then uninstallCleanup() end
 end
 
--- Checkouts made by plugin versions before 0.2.1 may hold symlinks: turn
--- links off in them and sweep them, once (see lib/themes.luau).
-noctalia.runAsync({ "true" }, function() themes.hardenCheckouts() end)
-
 -- Timers count from the last rotation; start them now if there is none.
 do
   local now = os.time()
@@ -663,7 +659,7 @@ do
   saveRotation()
   if newSession and noctalia.getConfig("rotate_on_login") == true then
     -- In its own callback: scanning and applying here could exceed the budget.
-    noctalia.runAsync({ "true" }, function() rotate(nil) end)
+    themes.defer(function() rotate(nil) end)
   end
 end
 
@@ -684,14 +680,23 @@ end
 -- mid-intro): stop those first, then bring the last loop back (no intro).
 onBattery = readBattery()
 noctalia.runAsync({ "pkill", "-f", "--", "script=" .. HANDOFF }, function()
-  sweeping = false
-  if heldVideo then
-    play(heldVideo.video)
-    return
-  end
-  local saved = themes.loadState().video
-  if available() and saved and saved.loop and noctalia.fileExists(saved.loop) and themes.animations() == "all" then
-    current = { loop = saved.loop }
-    refreshLoops()
-  end
+  -- Nothing is played from a download until it has been checked for links
+  -- (lib/themes.luau). If that fails, play nothing now; it is retried on
+  -- the next scan.
+  themes.hardenCheckouts(function(safe)
+    sweeping = false
+    if not safe then
+      heldVideo = nil
+      return
+    end
+    if heldVideo then
+      play(heldVideo.video)
+      return
+    end
+    local saved = themes.loadState().video
+    if available() and saved and saved.loop and noctalia.fileExists(saved.loop) and themes.animations() == "all" then
+      current = { loop = saved.loop }
+      refreshLoops()
+    end
+  end)
 end)
